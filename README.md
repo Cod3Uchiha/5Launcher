@@ -16,7 +16,7 @@ The uploaded reference APK (FiveStation 0.9.2) was inspected at the archive leve
 - `libfile_redirect_hook.so`
 - `libfzvulkan.so`
 
-Those filenames are observations only; their internal behaviour and interfaces have not yet been verified.
+The DEX/native symbol pass has verified several JNI boundaries, including the archive extractor, game activity and trainer bridge. See the interface map below.
 
 ## Project goals
 
@@ -45,5 +45,6 @@ Static analysis of the user-provided FiveStation 0.9.2 APK is documented here:
 - [FiveStation 0.9.2 analysis](docs/reverse-engineering/fivestation-0.9.2.md)
 - [Reconstructed architecture](docs/architecture.md)
 - [Mod compatibility evidence](docs/mod-compatibility.md)
+- [DEX and JNI interface map](docs/reverse-engineering/dex-jni-map.md)
 
 The analysis records observed APK contents, JNI symbols, native dependencies and strings. It does not claim recovered original source code or universal PC mod compatibility.
