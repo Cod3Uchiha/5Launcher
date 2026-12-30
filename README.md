@@ -37,3 +37,13 @@ An Android ARM64 app cannot automatically load arbitrary Windows GTA V `.asi` or
 ## License
 
 Source files in this repository are provided under the MIT License. This license does not apply to FiveStation, GTA V, or third-party components.
+
+## Reverse-engineering notes
+
+Static analysis of the user-provided FiveStation 0.9.2 APK is documented here:
+
+- [FiveStation 0.9.2 analysis](docs/reverse-engineering/fivestation-0.9.2.md)
+- [Reconstructed architecture](docs/architecture.md)
+- [Mod compatibility evidence](docs/mod-compatibility.md)
+
+The analysis records observed APK contents, JNI symbols, native dependencies and strings. It does not claim recovered original source code or universal PC mod compatibility.
