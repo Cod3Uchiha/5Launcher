@@ -1,0 +1,141 @@
+# FiveStation 0.9.2 — DEX and JNI Interface Map
+
+**Input:** user-provided FiveStation-0.9.2.apk  
+**DEX files inspected:** classes.dex (2,330,480 bytes), classes2.dex (49,116 bytes)  
+**Native ABI inspected:** arm64-v8a  
+**Method:** direct DEX table parsing (class definitions, class data, method IDs and access flags), plus ELF dynamic-symbol inspection with readelf.  
+**Limitations:** this is structural analysis, not a full Java decompilation. Method bodies, initialization order and runtime behavior have not been reconstructed or tested.
+
+## 1. Main Java-side components
+
+| Class | Observed responsibility |
+|---|---|
+| com.thegwchr.fuzzy.GTAVNativeActivity | Main game activity and JNI boundary for native game/input functions. |
+| com.thegwchr.fuzzy.PsModsManager | Mod picker, archive preparation, mod registry, install/toggle/delete flows, DLC reconciliation and trainer/Menyoo synchronization. |
+| com.thegwchr.fuzzy.GameFolders | Resolves and creates game/user folders. |
+| com.thegwchr.fuzzy.GameImport | Imports game data from folders or ZIP archives; validates and installs depot files. |
+| com.openiv.gtavloader.BhaiMenuService | Floating trainer/menu service; scans add-ons, custom vehicles and skins, and exposes trainer UI. |
+
+The DEX contains two files: classes.dex (1,349 class definitions) and classes2.dex (17 class definitions). The package contains both game-facing classes and a separate OpenIV/trainer-facing namespace.
+
+## 2. JNI boundary: archive extraction
+
+Java declaration recovered from DEX:
+
+- Class: com.thegwchr.fuzzy.PsModsManager
+- Method: nativeExtractAll(String inputPath, String outputDirectory)
+- Return type: String
+- Access flags: native + static (DEX access flags 0x0109)
+
+Matching ELF export in libarchive_jni.so:
+
+- Java_com_thegwchr_fuzzy_PsModsManager_nativeExtractAll
+- ARM64 symbol address: 0x10f5ac
+- Symbol size: 1,340 bytes
+
+This establishes a direct Java-to-native extraction call. Java-side helper methods include ensureNativeArchive, extractArchiveToTempDir, needsArchiveConvert, readZipBytes, readZipHead and installModFromFile. The exact archive dispatch and extraction rules still require method-body analysis.
+
+## 3. JNI boundary: game activity
+
+Class: com.thegwchr.fuzzy.GTAVNativeActivity
+
+DEX declares the following native methods:
+
+| Method | Signature | Likely interface area from method name |
+|---|---|---|
+| nativeBackKey | (Z)V | Back-key state |
+| nativeBatteryStats | (FFZ)V | Battery/performance telemetry |
+| nativeCrashRelay | (II)V | Crash relay |
+| nativeInOnlineSession | ()Z | Session state |
+| nativeInviteGamer | (J)V | Invite action |
+| nativeJoinGamer | (J)V | Join action |
+| nativeOverlayClosed | ()V | Overlay lifecycle |
+| nativeSetDisplayRefreshRate | (F)V | Display refresh rate |
+| nativeSetRefreshRates | ([F)V | Available refresh rates |
+| nativeSetTextInputVisible | (Z)V | Text input visibility |
+| nativeSubmitTextInputResult | (ILjava/lang/String;Z)V | Text input result |
+| nativeTouchDrawList | ([F)I | Touch UI draw list |
+| nativeTouchEditor | (IIIFFF)Z | Touch editor interaction |
+| nativeTouchGlyph | (III[I)V | Touch glyph data |
+| nativeTouchGyro | (FFZ)V | Gyroscope input |
+| nativeTouchHint | (I)Ljava/lang/String; | Touch hint lookup |
+| nativeTouchPreview | (I[F)I | Touch preview |
+| nativeWantsPointerCapture | ()Z | Pointer capture request |
+
+Matching exported symbols were found in libgtav.so for all of the above game-activity methods. This confirms the JNI method names and native implementation boundary; it does not establish the internal behavior of the proprietary game engine.
+
+## 4. JNI boundary: trainer bridge
+
+The native library libtrainerbridge.so exports these Java JNI methods under com.gtavsource.android.TrainerBridge:
+
+- nativeSetEnabled
+- nativeSetVisible
+- nativeSetGarageSession
+- nativeSubmit
+- nativeSnapshot
+- nativeCatalog
+
+It also exports native-side functions:
+
+- trainerbridge_install_hooks
+- trainerbridge_tick_process
+- trainerbridge_tick_ped_info
+- trainerbridge_tick_lan
+- trainerbridge_repair
+- trainerbridge_version
+- trainerbridge_mirror_available
+- trainerbridge_disable_autohook
+
+libgsl_alloc_hook.so has unresolved dynamic references to trainerbridge_tick_process, trainerbridge_tick_ped_info and trainerbridge_disable_autohook. This is direct ELF dependency evidence that the allocation/trainer hook layer calls into the trainer bridge.
+
+## 5. Additional JNI observations
+
+- libperfhud_jni.so exports JNI methods for PsBenchmarkHud: nativeResetAvg, nativeSample, nativeSyncPerfHudMutex, nativeSetInGamePerfHud and nativeGetInGamePerfHud.
+- libshv_ext.so exports JNI_OnLoad. Its Java registration path may therefore use RegisterNatives rather than exported Java_* symbols. The exact registered table has not yet been recovered.
+- The APK contains strings for libfzvulkan.so, libgsl_alloc_hook.so, libgtav.so and libshv_ext.so, plus a loadLibrary reference. This is evidence that these libraries are loaded by the app, but does not establish the exact order.
+
+## 6. Mod-installation flow (structural reconstruction)
+
+The DEX method inventory supports this high-level flow:
+
+1. The user selects a mod URI through openModFilePicker / onModUriPicked.
+2. installModFromFile coordinates the import.
+3. Archive preparation may use ensureNativeArchive, extractArchiveToTempDir and nativeExtractAll.
+4. Helpers inspect archive entries, file signatures and DLC/RPF candidates.
+5. Registry and game folder helpers track installed content.
+6. DLC reconciliation and repair helpers inspect installed packs.
+7. syncToTrainerAndMenyoo bridges installed mod state into trainer/Menyoo-related components.
+
+This is a call-surface reconstruction from class/method names. It is not a proven execution trace; call order and conditional branches need bytecode-level analysis.
+
+## 7. Architecture implications for 5Launcher
+
+The most useful independent design boundary is to keep these concerns separate:
+
+- Android document picker and permission handling.
+- Safe archive inspection and extraction.
+- Mod-type detection and validation.
+- Game-directory mapping and backup/rollback.
+- DLC metadata and load-list validation.
+- Optional trainer integration behind a versioned adapter.
+
+5Launcher should not copy FiveStation's proprietary libraries or reuse its private hook offsets. Implement the file-management layer independently, and only add native game integration where the target game build and interfaces are legally available and independently validated.
+
+## 8. Reproducibility and next work
+
+Reproduce the structural scan with:
+- unzip -l FiveStation-0.9.2.apk
+- readelf -Ws lib/arm64-v8a/libgtav.so
+- readelf -Ws lib/arm64-v8a/libarchive_jni.so
+- readelf -Ws lib/arm64-v8a/libtrainerbridge.so
+- readelf -Ws lib/arm64-v8a/libperfhud_jni.so
+- readelf -Ws lib/arm64-v8a/libshv_ext.so
+
+Next analysis steps:
+1. Decode AndroidManifest.xml and map components/permissions.
+2. Disassemble selected DEX methods around installModFromFile, nativeExtractAll, ensureNativeArchive and syncToTrainerAndMenyoo.
+3. Inspect JNI_OnLoad in libshv_ext.so and identify any registered native method table.
+4. Inspect ELF dependencies and build IDs for the remaining native libraries.
+5. Validate import behavior with harmless archives in a disposable test environment.
+
+No FiveStation APK, proprietary game binary, native library or decompiled source is included in 5Launcher.
