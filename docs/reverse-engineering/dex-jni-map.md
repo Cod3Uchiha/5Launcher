@@ -145,7 +145,22 @@ Declared permissions include INTERNET, ACCESS_NETWORK_STATE, FOREGROUND_SERVICE,
 
 These are declarations only; actual runtime grants, service start conditions and inter-process communication behavior were not tested.
 
-## 10. Reproducibility and next work
+
+## 10. libshv_ext initialization path (AArch64 disassembly)
+
+The exported JNI_OnLoad in libshv_ext.so was disassembled with llvm-objdump. It calls an internal start_once routine and returns JNI version 0x00010006 (JNI 1.6).
+
+The inspected start_once routine:
+1. Opens /proc/self/cmdline and reads the current process command line.
+2. Checks whether the process command line contains the FiveStation package identifier.
+3. If the process does not match, it logs and returns without starting the extension workers.
+4. If the process matches, it reads /proc/self/maps, walks loaded ELF program headers using dl_iterate_phdr, and creates detached worker threads.
+
+The library also contains strings for libopeniv.so and a private trampoline file named .shvext_tramp. This is evidence of process-aware initialization and runtime module inspection. The exact work performed by the worker threads is not yet established.
+
+This disassembly strengthens the earlier process-layout finding: libshv_ext is designed to avoid starting its extension logic in unrelated app processes, consistent with the game activity running in a separate :game process. No runtime behavior was tested.
+
+## 11. Reproducibility and next work
 
 Reproduce the structural scan with:
 - unzip -l FiveStation-0.9.2.apk
