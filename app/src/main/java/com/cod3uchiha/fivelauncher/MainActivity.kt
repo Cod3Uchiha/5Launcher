@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
@@ -76,9 +77,9 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize().padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        Text("5Launcher", style = MaterialTheme.typography.headlineLarge)
+                        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge)
                         Text(
-                            "FiveStation companion · APK and mod archive inspector",
+                            stringResource(R.string.subtitle),
                             style = MaterialTheme.typography.titleMedium
                         )
                         Card(modifier = Modifier.fillMaxWidth()) {
@@ -86,13 +87,12 @@ class MainActivity : ComponentActivity() {
                                 modifier = Modifier.padding(16.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Text("Inspect files", style = MaterialTheme.typography.titleLarge)
+                                Text(stringResource(R.string.inspect_files), style = MaterialTheme.typography.titleLarge)
                                 Text(
-                                    "Read APK metadata and scan ZIP entries for GTA V resource types. " +
-                                        "This first scanner does not extract, install, or modify files."
+                                    stringResource(R.string.inspect_description)
                                 )
                                 Button(onClick = { packagePicker.launch(arrayOf("*/*")) }) {
-                                    Text("Select APK or mod archive")
+                                    Text(stringResource(R.string.select_files))
                                 }
                             }
                         }
@@ -101,14 +101,14 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text("Inspection results", style = MaterialTheme.typography.titleLarge)
-                            Text(inspections.size.toString() + " files")
+                            Text(stringResource(R.string.inspection_results), style = MaterialTheme.typography.titleLarge)
+                            Text(stringResource(R.string.file_count, inspections.size))
                         }
 
                         if (inspecting.isNotEmpty()) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 CircularProgressIndicator()
-                                Text("Inspecting " + inspecting.size + " file(s)…")
+                                Text(stringResource(R.string.inspecting_count, inspecting.size))
                             }
                         }
 
@@ -163,8 +163,8 @@ class MainActivity : ComponentActivity() {
             contentResolver.openInputStream(uri)?.use { input ->
                 temp.outputStream().use { output -> input.copyTo(output) }
             } ?: return InspectionResult(
-                id, name, "Unreadable", "The selected document could not be opened.",
-                error = "No input stream was provided by the document provider."
+                id, name, "Unreadable", getString(R.string.document_could_not_open),
+                error = getString(R.string.no_input_stream)
             )
 
             when (extension) {
@@ -174,8 +174,8 @@ class MainActivity : ComponentActivity() {
                     id = id,
                     name = name,
                     kind = extension.uppercase().ifBlank { "Unknown file" },
-                    summary = "The file was read, but this scanner currently parses APK and ZIP containers only.",
-                    details = listOf("No files were extracted or changed.")
+                    summary = getString(R.string.unsupported_container_description),
+                    details = listOf(getString(R.string.no_files_changed))
                 )
             }
         } catch (error: Exception) {
@@ -183,7 +183,7 @@ class MainActivity : ComponentActivity() {
                 id = id,
                 name = name,
                 kind = "Inspection failed",
-                summary = error.message ?: "The file could not be inspected.",
+                summary = error.message ?: getString(R.string.file_inspection_failed),
                 error = error.javaClass.simpleName
             )
         } finally {
@@ -219,10 +219,10 @@ class MainActivity : ComponentActivity() {
 
         val details = mutableListOf(
             "Package: " + packageInfo.packageName,
-            "Version: " + (packageInfo.versionName ?: "unknown") + " (" + versionCode + ")",
-            "DEX files: " + dexFiles.size,
-            "Native libraries: " + libraries.size,
-            "ABIs: " + abis.joinToString().ifBlank { "none found" },
+            getString(R.string.apk_version, packageInfo.versionName ?: getString(R.string.unknown), versionCode),
+            getString(R.string.dex_files, dexFiles.size),
+            getString(R.string.native_libraries, libraries.size),
+            getString(R.string.abis, abis.joinToString().ifBlank { getString(R.string.none_found) }),
             "Contains Android manifest and APK resources."
         )
         return InspectionResult(
@@ -250,18 +250,18 @@ class MainActivity : ComponentActivity() {
         }.distinct().sorted()
 
         val details = mutableListOf(
-            "Archive entries: " + entries.size,
-            "Recognized extensions: " + types.joinToString().ifBlank { "none" },
-            "Potential GTA resource files: " + detected.size,
-            "DLC markers (dlc.rpf): " + dlcMarkers.size
+            getString(R.string.archive_entries, entries.size),
+            getString(R.string.recognized_extensions, types.joinToString().ifBlank { getString(R.string.none) }),
+            getString(R.string.potential_resource_files, detected.size),
+            getString(R.string.dlc_markers, dlcMarkers.size)
         )
-        details += detected.take(12).map { "Found: " + it }
-        if (detected.size > 12) details += "And " + (detected.size - 12) + " more matching entries."
+        details += detected.take(12).map { getString(R.string.found_entry, it) }
+        if (detected.size > 12) details += getString(R.string.more_matching_entries, detected.size - 12)
 
         val summary = if (detected.isEmpty()) {
-            "ZIP is readable; no configured GTA V resource extensions were found."
+            getString(R.string.no_resource_extensions)
         } else {
-            "Potential GTA V mod resources detected. Detection does not prove runtime compatibility."
+            getString(R.string.resources_detected)
         }
         return InspectionResult(
             id = id,
