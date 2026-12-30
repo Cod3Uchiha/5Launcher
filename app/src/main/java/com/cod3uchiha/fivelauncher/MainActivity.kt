@@ -113,8 +113,8 @@ class MainActivity : ComponentActivity() {
                     ) {
                         when (selectedTabState.intValue) {
                             0 -> HomeScreen(
-                                onOpenMods = { selectedTab = 1 },
-                                onOpenTrainer = { selectedTab = 2 }
+                                onOpenMods = { selectedTabState.intValue = 1 },
+                                onOpenTrainer = { selectedTabState.intValue = 2 }
                             )
                             1 -> ModsScreen(
                                 inspections = inspections,
