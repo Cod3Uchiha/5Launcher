@@ -71,69 +71,53 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            MaterialTheme {
-                Surface(modifier = Modifier.fillMaxSize()) {
-                    Column(
-                        modifier = Modifier.fillMaxSize().padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge)
-                        Text(
-                            stringResource(R.string.subtitle),
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Card(modifier = Modifier.fillMaxWidth()) {
-                            Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Text(stringResource(R.string.inspect_files), style = MaterialTheme.typography.titleLarge)
-                                Text(
-                                    stringResource(R.string.inspect_description)
+            val colors = androidx.compose.material3.darkColorScheme(
+                primary = androidx.compose.ui.graphics.Color(0xFFE53935),
+                onPrimary = androidx.compose.ui.graphics.Color.White,
+                background = androidx.compose.ui.graphics.Color(0xFF0B0D10),
+                surface = androidx.compose.ui.graphics.Color(0xFF15191F),
+                onSurface = androidx.compose.ui.graphics.Color(0xFFF3F4F6),
+                secondary = androidx.compose.ui.graphics.Color(0xFF9AA4B2)
+            )
+            var selectedTab by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+
+            MaterialTheme(colorScheme = colors) {
+                androidx.compose.material3.Scaffold(
+                    containerColor = colors.background,
+                    bottomBar = {
+                        androidx.compose.material3.NavigationBar(
+                            containerColor = colors.surface,
+                            contentColor = colors.onSurface
+                        ) {
+                            val tabs = listOf("Home", "Mods", "Trainer", "Settings")
+                            val symbols = listOf("⌂", "▧", "✚", "⚙")
+                            tabs.forEachIndexed { index, label ->
+                                androidx.compose.material3.NavigationBarItem(
+                                    selected = selectedTab == index,
+                                    onClick = { selectedTab = index },
+                                    icon = { Text(symbols[index], style = MaterialTheme.typography.titleLarge) },
+                                    label = { Text(label) }
                                 )
-                                Button(onClick = { packagePicker.launch(arrayOf("*/*")) }) {
-                                    Text(stringResource(R.string.select_files))
-                                }
                             }
                         }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(stringResource(R.string.inspection_results), style = MaterialTheme.typography.titleLarge)
-                            Text(stringResource(R.string.file_count, inspections.size))
-                        }
-
-                        if (inspecting.isNotEmpty()) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                CircularProgressIndicator()
-                                Text(stringResource(R.string.inspecting_count, inspecting.size))
-                            }
-                        }
-
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            items(inspections, key = { it.id }) { item ->
-                                Card(modifier = Modifier.fillMaxWidth()) {
-                                    Column(
-                                        modifier = Modifier.padding(14.dp),
-                                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Text(item.name, style = MaterialTheme.typography.titleMedium)
-                                        Text(item.kind, style = MaterialTheme.typography.labelLarge)
-                                        Text(item.summary)
-                                        item.details.forEach { detail ->
-                                            Text("• " + detail, style = MaterialTheme.typography.bodySmall)
-                                        }
-                                        item.error?.let {
-                                            Text(it, color = MaterialTheme.colorScheme.error)
-                                        }
-                                    }
-                                }
-                            }
+                    }
+                ) { padding ->
+                    Surface(
+                        modifier = Modifier.fillMaxSize().padding(padding),
+                        color = colors.background
+                    ) {
+                        when (selectedTab) {
+                            0 -> HomeScreen(
+                                onOpenMods = { selectedTab = 1 },
+                                onOpenTrainer = { selectedTab = 2 }
+                            )
+                            1 -> ModsScreen(
+                                inspections = inspections,
+                                inspecting = inspecting,
+                                onSelectFiles = { packagePicker.launch(arrayOf("*/*")) }
+                            )
+                            2 -> TrainerScreen()
+                            else -> SettingsScreen()
                         }
                     }
                 }
@@ -287,4 +271,165 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+
+@androidx.compose.runtime.Composable
+private fun HomeScreen(onOpenMods: () -> Unit, onOpenTrainer: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("5LAUNCHER", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Text("Game control center", style = MaterialTheme.typography.headlineMedium)
+            Text("Manage your GTA V files and tools.", color = MaterialTheme.colorScheme.secondary)
+        }
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("GAME STATUS", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text("Fuzzy Android port", style = MaterialTheme.typography.titleLarge)
+                Text("Game connection not detected", color = MaterialTheme.colorScheme.secondary)
+                Text("Launcher tools are available. In-game features require a compatible game connection.")
+            }
+        }
+        Text("QUICK ACCESS", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+        Card(onClick = onOpenMods, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Mod manager", style = MaterialTheme.typography.titleLarge)
+                Text("Inspect mod archives and identify GTA V resource files.", color = MaterialTheme.colorScheme.secondary)
+            }
+        }
+        Card(onClick = onOpenTrainer, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Trainer", style = MaterialTheme.typography.titleLarge)
+                Text("Open the trainer control panel. Runtime connection is not available yet.", color = MaterialTheme.colorScheme.secondary)
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        Text("5Launcher • Built by Cod3uchiha", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun ModsScreen(
+    inspections: List<InspectionResult>,
+    inspecting: List<String>,
+    onSelectFiles: () -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text("MOD MANAGER", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text("Your mods", style = MaterialTheme.typography.headlineMedium)
+        Text("Choose an archive to inspect its contents and supported file types.", color = MaterialTheme.colorScheme.secondary)
+        Button(onClick = onSelectFiles, modifier = Modifier.fillMaxWidth()) {
+            Text("Import mod archive")
+        }
+        if (inspecting.isNotEmpty()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CircularProgressIndicator()
+                Text("Inspecting ${inspecting.size} file(s)…")
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Inspection history", style = MaterialTheme.typography.titleMedium)
+            Text("${inspections.size} files", color = MaterialTheme.colorScheme.secondary)
+        }
+        if (inspections.isEmpty()) {
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("No files inspected yet", style = MaterialTheme.typography.titleMedium)
+                    Text("Imported files will appear here with detected resource types.", color = MaterialTheme.colorScheme.secondary)
+                }
+            }
+        } else {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(inspections, key = { it.id }) { item ->
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(item.name, style = MaterialTheme.typography.titleMedium)
+                            Text(item.kind, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                            Text(item.summary)
+                            item.details.forEach { detail ->
+                                Text("• $detail", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
+                            }
+                            item.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun TrainerScreen() {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text("TRAINER", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text("Game controls", style = MaterialTheme.typography.headlineMedium)
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Trainer runtime disconnected", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "This panel is a UI preview. No game memory, player stats, or game settings are being changed. Controls will be enabled after a verified trainer bridge is integrated.",
+                    color = MaterialTheme.colorScheme.secondary
+                )
+            }
+        }
+        Text("PLAYER", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+        TrainerOption("Infinite health")
+        TrainerOption("Infinite stamina")
+        TrainerOption("Never wanted")
+        TrainerOption("Unlimited ammo")
+        Text("WORLD", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+        TrainerOption("Freeze time")
+        TrainerOption("Clear weather")
+        TrainerOption("Repair current vehicle")
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun TrainerOption(label: String) {
+    Card(Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(label, style = MaterialTheme.typography.bodyLarge)
+                Text("Unavailable until trainer is connected", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+            }
+            androidx.compose.material3.Switch(checked = false, onCheckedChange = {}, enabled = false)
+        }
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun SettingsScreen() {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text("SETTINGS", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text("Launcher settings", style = MaterialTheme.typography.headlineMedium)
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Language", style = MaterialTheme.typography.titleMedium)
+                Text("English", color = MaterialTheme.colorScheme.secondary)
+            }
+        }
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("About 5Launcher", style = MaterialTheme.typography.titleMedium)
+                Text("Version 0.1 • Android", color = MaterialTheme.colorScheme.secondary)
+                Text("Created by Cod3uchiha", color = MaterialTheme.colorScheme.secondary)
+            }
+        }
+    }
+}
+
 }
