@@ -25,8 +25,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -82,25 +80,29 @@ class MainActivity : ComponentActivity() {
                 onSurface = androidx.compose.ui.graphics.Color(0xFFF3F4F6),
                 secondary = androidx.compose.ui.graphics.Color(0xFF9AA4B2)
             )
-            var selectedTab by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+            val selectedTabState = androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
 
             MaterialTheme(colorScheme = colors) {
                 androidx.compose.material3.Scaffold(
                     containerColor = colors.background,
                     bottomBar = {
-                        androidx.compose.material3.NavigationBar(
-                            containerColor = colors.surface,
-                            contentColor = colors.onSurface
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceEvenly
                         ) {
                             val tabs = listOf(R.string.tab_home, R.string.tab_mods, R.string.tab_trainer, R.string.tab_settings)
                             val symbols = listOf("⌂", "▧", "✚", "⚙")
                             tabs.forEachIndexed { index, label ->
-                                androidx.compose.material3.NavigationBarItem(
-                                    selected = selectedTab == index,
-                                    onClick = { selectedTab = index },
-                                    icon = { Text(symbols[index], style = MaterialTheme.typography.titleLarge) },
-                                    label = { Text(stringResource(label)) }
-                                )
+                                androidx.compose.material3.TextButton(
+                                    onClick = { selectedTabState.intValue = index }
+                                ) {
+                                    Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                                        Text(symbols[index], style = MaterialTheme.typography.titleLarge,
+                                            color = if (selectedTabState.intValue == index) colors.primary else colors.onSurface)
+                                        Text(stringResource(label),
+                                            color = if (selectedTabState.intValue == index) colors.primary else colors.onSurface)
+                                    }
+                                }
                             }
                         }
                     }
@@ -109,7 +111,7 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize().padding(padding),
                         color = colors.background
                     ) {
-                        when (selectedTab) {
+                        when (selectedTabState.intValue) {
                             0 -> HomeScreen(
                                 onOpenMods = { selectedTab = 1 },
                                 onOpenTrainer = { selectedTab = 2 }
