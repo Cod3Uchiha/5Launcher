@@ -1,0 +1,4 @@
+[submodule "source"]
+	path = source
+	url = https://github.com/AmirPhpDeveloper/gta-v-fuzzy-persian.git
+	branch = main
