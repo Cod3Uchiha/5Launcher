@@ -25,6 +25,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -90,14 +92,14 @@ class MainActivity : ComponentActivity() {
                             containerColor = colors.surface,
                             contentColor = colors.onSurface
                         ) {
-                            val tabs = listOf("Home", "Mods", "Trainer", "Settings")
+                            val tabs = listOf(R.string.tab_home, R.string.tab_mods, R.string.tab_trainer, R.string.tab_settings)
                             val symbols = listOf("⌂", "▧", "✚", "⚙")
                             tabs.forEachIndexed { index, label ->
                                 androidx.compose.material3.NavigationBarItem(
                                     selected = selectedTab == index,
                                     onClick = { selectedTab = index },
                                     icon = { Text(symbols[index], style = MaterialTheme.typography.titleLarge) },
-                                    label = { Text(label) }
+                                    label = { Text(stringResource(label)) }
                                 )
                             }
                         }
@@ -282,32 +284,32 @@ private fun HomeScreen(onOpenMods: () -> Unit, onOpenTrainer: () -> Unit) {
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("5LAUNCHER", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-            Text("Game control center", style = MaterialTheme.typography.headlineMedium)
-            Text("Manage your GTA V files and tools.", color = MaterialTheme.colorScheme.secondary)
+            Text(stringResource(R.string.home_title), style = MaterialTheme.typography.headlineMedium)
+            Text(stringResource(R.string.home_subtitle), color = MaterialTheme.colorScheme.secondary)
         }
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("GAME STATUS", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                Text("Fuzzy Android port", style = MaterialTheme.typography.titleLarge)
-                Text("Game connection not detected", color = MaterialTheme.colorScheme.secondary)
-                Text("Launcher tools are available. In-game features require a compatible game connection.")
+                Text(stringResource(R.string.game_status), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.fuzzy_port), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.game_not_detected), color = MaterialTheme.colorScheme.secondary)
+                Text(stringResource(R.string.game_connection_note))
             }
         }
-        Text("QUICK ACCESS", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+        Text(stringResource(R.string.quick_access), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
         Card(onClick = onOpenMods, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Mod manager", style = MaterialTheme.typography.titleLarge)
-                Text("Inspect mod archives and identify GTA V resource files.", color = MaterialTheme.colorScheme.secondary)
+                Text(stringResource(R.string.mod_manager), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.mod_manager_description), color = MaterialTheme.colorScheme.secondary)
             }
         }
         Card(onClick = onOpenTrainer, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Trainer", style = MaterialTheme.typography.titleLarge)
-                Text("Open the trainer control panel. Runtime connection is not available yet.", color = MaterialTheme.colorScheme.secondary)
+                Text(stringResource(R.string.trainer), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.trainer_description), color = MaterialTheme.colorScheme.secondary)
             }
         }
         Spacer(Modifier.weight(1f))
-        Text("5Launcher • Built by Cod3uchiha", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+        Text(stringResource(R.string.brand_footer), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
     }
 }
 
@@ -321,27 +323,27 @@ private fun ModsScreen(
         modifier = Modifier.fillMaxSize().padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text("MOD MANAGER", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        Text("Your mods", style = MaterialTheme.typography.headlineMedium)
-        Text("Choose an archive to inspect its contents and supported file types.", color = MaterialTheme.colorScheme.secondary)
+        Text(stringResource(R.string.mod_manager_upper), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text(stringResource(R.string.your_mods), style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.archive_prompt), color = MaterialTheme.colorScheme.secondary)
         Button(onClick = onSelectFiles, modifier = Modifier.fillMaxWidth()) {
-            Text("Import mod archive")
+            Text(stringResource(R.string.import_mod_archive))
         }
         if (inspecting.isNotEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CircularProgressIndicator()
-                Text("Inspecting ${inspecting.size} file(s)…")
+                Text(stringResource(R.string.inspecting_count, inspecting.size))
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Inspection history", style = MaterialTheme.typography.titleMedium)
-            Text("${inspections.size} files", color = MaterialTheme.colorScheme.secondary)
+            Text(stringResource(R.string.inspection_history), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.file_count, inspections.size), color = MaterialTheme.colorScheme.secondary)
         }
         if (inspections.isEmpty()) {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("No files inspected yet", style = MaterialTheme.typography.titleMedium)
-                    Text("Imported files will appear here with detected resource types.", color = MaterialTheme.colorScheme.secondary)
+                    Text(stringResource(R.string.no_files_inspected), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.imported_files_note), color = MaterialTheme.colorScheme.secondary)
                 }
             }
         } else {
@@ -353,7 +355,7 @@ private fun ModsScreen(
                             Text(item.kind, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                             Text(item.summary)
                             item.details.forEach { detail ->
-                                Text("• $detail", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
+                                Text(stringResource(R.string.bullet_detail, detail), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
                             }
                             item.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                         }
@@ -370,26 +372,26 @@ private fun TrainerScreen() {
         modifier = Modifier.fillMaxSize().padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text("TRAINER", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        Text("Game controls", style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.trainer_upper), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text(stringResource(R.string.game_controls), style = MaterialTheme.typography.headlineMedium)
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Trainer runtime disconnected", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.trainer_disconnected), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "This panel is a UI preview. No game memory, player stats, or game settings are being changed. Controls will be enabled after a verified trainer bridge is integrated.",
+                    stringResource(R.string.trainer_preview_note),
                     color = MaterialTheme.colorScheme.secondary
                 )
             }
         }
-        Text("PLAYER", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
-        TrainerOption("Infinite health")
-        TrainerOption("Infinite stamina")
-        TrainerOption("Never wanted")
-        TrainerOption("Unlimited ammo")
-        Text("WORLD", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
-        TrainerOption("Freeze time")
-        TrainerOption("Clear weather")
-        TrainerOption("Repair current vehicle")
+        Text(stringResource(R.string.player_section), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+        TrainerOption(stringResource(R.string.infinite_health))
+        TrainerOption(stringResource(R.string.infinite_stamina))
+        TrainerOption(stringResource(R.string.never_wanted))
+        TrainerOption(stringResource(R.string.unlimited_ammo))
+        Text(stringResource(R.string.world_section), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+        TrainerOption(stringResource(R.string.freeze_time))
+        TrainerOption(stringResource(R.string.clear_weather))
+        TrainerOption(stringResource(R.string.repair_vehicle))
     }
 }
 
@@ -402,7 +404,7 @@ private fun TrainerOption(label: String) {
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(label, style = MaterialTheme.typography.bodyLarge)
-                Text("Unavailable until trainer is connected", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                Text(stringResource(R.string.trainer_unavailable), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
             }
             androidx.compose.material3.Switch(checked = false, onCheckedChange = {}, enabled = false)
         }
@@ -415,19 +417,19 @@ private fun SettingsScreen() {
         modifier = Modifier.fillMaxSize().padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text("SETTINGS", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        Text("Launcher settings", style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.settings_upper), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text(stringResource(R.string.launcher_settings), style = MaterialTheme.typography.headlineMedium)
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Language", style = MaterialTheme.typography.titleMedium)
-                Text("English", color = MaterialTheme.colorScheme.secondary)
+                Text(stringResource(R.string.language), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.english), color = MaterialTheme.colorScheme.secondary)
             }
         }
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("About 5Launcher", style = MaterialTheme.typography.titleMedium)
-                Text("Version 0.1 • Android", color = MaterialTheme.colorScheme.secondary)
-                Text("Created by Cod3uchiha", color = MaterialTheme.colorScheme.secondary)
+                Text(stringResource(R.string.about_launcher), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.version_info), color = MaterialTheme.colorScheme.secondary)
+                Text(stringResource(R.string.created_by), color = MaterialTheme.colorScheme.secondary)
             }
         }
     }
