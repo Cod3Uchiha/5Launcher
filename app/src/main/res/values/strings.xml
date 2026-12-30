@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">5Launcher</string>
+    <string name="subtitle">FiveStation companion · APK and mod archive inspector</string>
+    <string name="inspect_files">Inspect files</string>
+    <string name="inspect_description">Read APK metadata and scan ZIP entries for GTA V resource types. This first scanner does not extract, install, or modify files.</string>
+    <string name="select_files">Select APK or mod archive</string>
+    <string name="inspection_results">Inspection results</string>
+    <string name="file_count">%1$d files</string>
+    <string name="inspecting_count">Inspecting %1$d file(s)…</string>
+    <string name="document_could_not_open">The selected document could not be opened.</string>
+    <string name="no_input_stream">No input stream was provided by the document provider.</string>
+    <string name="unsupported_container_description">The file was read, but this scanner currently parses APK and ZIP containers only.</string>
+    <string name="no_files_changed">No files were extracted or changed.</string>
+    <string name="file_inspection_failed">The file could not be inspected.</string>
+    <string name="unknown">unknown</string>
+    <string name="apk_version">Version: %1$s (%2$d)</string>
+    <string name="dex_files">DEX files: %1$d</string>
+    <string name="native_libraries">Native libraries: %1$d</string>
+    <string name="abis">ABIs: %1$s</string>
+    <string name="none_found">none found</string>
+    <string name="archive_entries">Archive entries: %1$d</string>
+    <string name="recognized_extensions">Recognized extensions: %1$s</string>
+    <string name="none">none</string>
+    <string name="potential_resource_files">Potential GTA resource files: %1$d</string>
+    <string name="dlc_markers">DLC markers (dlc.rpf): %1$d</string>
+    <string name="found_entry">Found: %1$s</string>
+    <string name="more_matching_entries">And %1$d more matching entries.</string>
+    <string name="no_resource_extensions">ZIP is readable; no configured GTA V resource extensions were found.</string>
+    <string name="resources_detected">Potential GTA V mod resources detected. Detection does not prove runtime compatibility.</string>
+</resources>
