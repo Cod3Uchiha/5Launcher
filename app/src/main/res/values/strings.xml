@@ -28,4 +28,15 @@
     <string name="more_matching_entries">And %1$d more matching entries.</string>
     <string name="no_resource_extensions">ZIP is readable; no configured GTA V resource extensions were found.</string>
     <string name="resources_detected">Potential GTA V mod resources detected. Detection does not prove runtime compatibility.</string>
+    <string name="selected_file">Selected file</string>
+    <string name="unreadable">Unreadable</string>
+    <string name="unknown_file">Unknown file</string>
+    <string name="invalid_apk">Invalid APK</string>
+    <string name="invalid_apk_description">Android could not parse this file as an APK.</string>
+    <string name="package_name">Package: %1$s</string>
+    <string name="apk_manifest_resources">Contains Android manifest and APK resources.</string>
+    <string name="android_application_package">Android application package</string>
+    <string name="valid_apk_detected">Valid APK structure detected.</string>
+    <string name="zip_archive">ZIP archive</string>
+    <string name="inspection_failed">Inspection failed</string>
 </resources>
