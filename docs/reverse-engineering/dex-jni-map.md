@@ -121,7 +121,31 @@ The most useful independent design boundary is to keep these concerns separate:
 
 5Launcher should not copy FiveStation's proprietary libraries or reuse its private hook offsets. Implement the file-management layer independently, and only add native game integration where the target game build and interfaces are legally available and independently validated.
 
-## 8. Reproducibility and next work
+
+## 9. Android manifest and process layout
+
+The binary AndroidManifest.xml was decoded from the APK's resource-XML chunks.
+
+| Manifest field | Decoded value |
+|---|---|
+| Package | com.thegwchr.fuzzy |
+| Version name | 1.61.1 |
+| Version code | 6 |
+| minSdkVersion | 30 (Android 11) |
+| targetSdkVersion | 36 |
+| Launcher activity | com.thegwchr.fuzzy.LauncherActivity (exported) |
+| Update activity | com.thegwchr.fuzzy.UpdateActivity (not exported) |
+| Game activity | com.thegwchr.fuzzy.GTAVNativeActivity (not exported, process :game) |
+| Download service | com.thegwchr.fuzzy.DownloadService (not exported, foreground service type 1) |
+| Install result receiver | com.thegwchr.fuzzy.InstallResult (not exported) |
+
+The game activity declares the native library metadata value `gtav`. This aligns with the `libgtav.so` binary and the JNI exports mapped above. The separate `:game` process is an important architectural boundary: trainer and mod-manager services in the main process may need IPC or file-based coordination with the game process.
+
+Declared permissions include INTERNET, ACCESS_NETWORK_STATE, FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC, POST_NOTIFICATIONS, WAKE_LOCK, REQUEST_INSTALL_PACKAGES, MANAGE_EXTERNAL_STORAGE and VIBRATE. The manifest also declares optional gamepad and Vulkan level 1 features.
+
+These are declarations only; actual runtime grants, service start conditions and inter-process communication behavior were not tested.
+
+## 10. Reproducibility and next work
 
 Reproduce the structural scan with:
 - unzip -l FiveStation-0.9.2.apk
