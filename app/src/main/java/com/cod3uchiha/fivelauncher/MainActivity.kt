@@ -154,7 +154,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun inspectFile(uri: Uri, id: String): InspectionResult {
-        val name = queryDisplayName(uri) ?: uri.lastPathSegment ?: "Selected file"
+        val name = queryDisplayName(uri) ?: uri.lastPathSegment ?: getString(R.string.selected_file)
         val extension = name.substringAfterLast('.', "").lowercase()
         val suffix = if (extension.isNotBlank()) "." + extension else ""
         val temp = File(cacheDir, "5launcher-" + UUID.randomUUID() + suffix)
@@ -163,7 +163,7 @@ class MainActivity : ComponentActivity() {
             contentResolver.openInputStream(uri)?.use { input ->
                 temp.outputStream().use { output -> input.copyTo(output) }
             } ?: return InspectionResult(
-                id, name, "Unreadable", getString(R.string.document_could_not_open),
+                id, name, getString(R.string.unreadable), getString(R.string.document_could_not_open),
                 error = getString(R.string.no_input_stream)
             )
 
@@ -173,7 +173,7 @@ class MainActivity : ComponentActivity() {
                 else -> InspectionResult(
                     id = id,
                     name = name,
-                    kind = extension.uppercase().ifBlank { "Unknown file" },
+                    kind = extension.uppercase().ifBlank { getString(R.string.unknown_file) },
                     summary = getString(R.string.unsupported_container_description),
                     details = listOf(getString(R.string.no_files_changed))
                 )
@@ -182,7 +182,7 @@ class MainActivity : ComponentActivity() {
             InspectionResult(
                 id = id,
                 name = name,
-                kind = "Inspection failed",
+                kind = getString(R.string.inspection_failed),
                 summary = error.message ?: getString(R.string.file_inspection_failed),
                 error = error.javaClass.simpleName
             )
@@ -196,7 +196,7 @@ class MainActivity : ComponentActivity() {
             file.absolutePath,
             PackageManager.GET_META_DATA
         ) ?: return InspectionResult(
-            id, name, "Invalid APK", "Android could not parse this file as an APK."
+            id, name, getString(R.string.invalid_apk), getString(R.string.invalid_apk_description)
         )
 
         val entries = ZipFile(file).use { zip ->
@@ -218,18 +218,18 @@ class MainActivity : ComponentActivity() {
         }
 
         val details = mutableListOf(
-            "Package: " + packageInfo.packageName,
+            getString(R.string.package_name, packageInfo.packageName),
             getString(R.string.apk_version, packageInfo.versionName ?: getString(R.string.unknown), versionCode),
             getString(R.string.dex_files, dexFiles.size),
             getString(R.string.native_libraries, libraries.size),
             getString(R.string.abis, abis.joinToString().ifBlank { getString(R.string.none_found) }),
-            "Contains Android manifest and APK resources."
+            getString(R.string.apk_manifest_resources)
         )
         return InspectionResult(
             id = id,
             name = name,
-            kind = "Android application package",
-            summary = "Valid APK structure detected.",
+            kind = getString(R.string.android_application_package),
+            summary = getString(R.string.valid_apk_detected),
             details = details
         )
     }
@@ -266,7 +266,7 @@ class MainActivity : ComponentActivity() {
         return InspectionResult(
             id = id,
             name = name,
-            kind = "ZIP archive",
+            kind = getString(R.string.zip_archive),
             summary = summary,
             details = details
         )
